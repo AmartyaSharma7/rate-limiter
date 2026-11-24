@@ -1,0 +1,28 @@
+// gRPC contract for the rate limiter (DONE - this is the API "plumbing").
+// `mvn compile` generates RateLimitServiceGrpc, CheckRequest, CheckResponse in package
+// com.amartya.ratelimiter.grpc.v1. You implement the server in grpc/RateLimitGrpcService.java.
+//
+// Learn: proto3 syntax, field numbers (never reuse or renumber them: that breaks old clients),
+// why gRPC is faster than JSON over HTTP (binary encoding + HTTP/2 multiplexing).
+syntax = "proto3";
+
+package ratelimit.v1;
+
+option java_multiple_files = true;
+option java_package = "com.amartya.ratelimiter.grpc.v1";
+
+service RateLimitService {
+  rpc Check(CheckRequest) returns (CheckResponse);
+}
+
+message CheckRequest {
+  string tenant_id = 1;
+  string resource = 2;
+  int32 cost = 3;
+}
+
+message CheckResponse {
+  bool allowed = 1;
+  int64 remaining = 2;
+  int64 retry_after_ms = 3;
+}

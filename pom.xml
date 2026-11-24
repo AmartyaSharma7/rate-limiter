@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  PARENT POM (multi-module build)
+  ===============================
+  Why a parent POM?  All three modules share the same Spring Boot version, Java version
+  and dependency versions. Declaring them once here keeps the modules consistent.
+
+  Learn: "Maven multi-module project", "dependencyManagement vs dependencies",
+         "BOM (bill of materials) import".
+
+  Build everything:   mvn -B verify
+  Build one module:   mvn -pl limiter-core -am verify
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <!-- IntelliJ may suggest a newer 3.5.x patch: safe to bump. -->
+        <version>3.5.6</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.amartya</groupId>
+    <artifactId>rate-limiter</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>rate-limiter</name>
+    <description>Distributed rate limiter and API gateway (Redis + Lua)</description>
+
+    <modules>
+        <module>limiter-core</module>
+        <module>limiter-service</module>
+        <module>limiter-gateway</module>
+    </modules>
+
+    <properties>
+        <java.version>21</java.version>
+        <spring-cloud.version>2025.0.0</spring-cloud.version>
+        <resilience4j.version>2.2.0</resilience4j.version>
+        <grpc.version>1.63.0</grpc.version>
+        <protobuf.version>3.25.3</protobuf.version>
+        <grpc-spring.version>3.1.0.RELEASE</grpc-spring.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.amartya</groupId>
+                <artifactId>limiter-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+</project>

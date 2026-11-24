@@ -1,0 +1,51 @@
+# Configuration (DONE). Read every line; each one is something an interviewer may ask about.
+server:
+  port: 8080
+  shutdown: graceful            # finish in-flight requests on shutdown (zero-downtime deploys)
+
+spring:
+  application:
+    name: limiter-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/limiter
+    username: app
+    password: app
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 50ms             # a rate limiter must answer FAST; a slow Redis counts as a failure
+
+grpc:
+  server:
+    port: 9090
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, prometheus, metrics, circuitbreakers
+  endpoint:
+    health:
+      probes:
+        enabled: true           # /actuator/health/liveness and /readiness (Kubernetes uses these)
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      redis:
+        sliding-window-size: 20
+        failure-rate-threshold: 50          # open after 50% of the last 20 calls failed
+        wait-duration-in-open-state: 10s    # then try again (half-open)
+        permitted-number-of-calls-in-half-open-state: 3
+
+limiter:
+  # How many limiter-service instances you expect. LOCAL_FALLBACK gives each one capacity / this number.
+  expected-instances: 3
+  # Used when no policy row matches (tenant, resource).
+  default-policy:
+    algorithm: TOKEN_BUCKET
+    capacity: 50
+    refill-per-second: 5
+    window-ms: 60000
+    failure-mode: FAIL_OPEN

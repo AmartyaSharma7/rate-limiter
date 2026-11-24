@@ -1,0 +1,17 @@
+server:
+  port: 8090
+
+spring:
+  application:
+    name: limiter-gateway
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 50ms
+
+# Where /api/** is forwarded (after stripping "/api"). Default: limiter-service itself, so
+#   curl -H 'X-Tenant-Id: acme' localhost:8090/api/actuator/health
+# goes through the gateway to limiter-service's health endpoint.
+demo:
+  downstream-uri: http://localhost:8080

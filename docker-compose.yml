@@ -1,0 +1,14 @@
+# Local infrastructure. Start:  docker compose up -d      Stop:  docker compose down
+# The Java apps run from IntelliJ and connect to these on localhost.
+services:
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
+
+  postgres:            # stores rate-limit policies (limiter-service)
+    image: postgres:16
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: limiter
+    ports: ["5432:5432"]
