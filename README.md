@@ -53,8 +53,8 @@ Tick these off as you go. Commit after each one.
 ## Results (fill in from YOUR runs)
 
 | Measurement | Value |
-| --- | --- |
-| Naive limiter: allowed of 100 under 64 threads | _ |
-| Token bucket: allowed of 100 under 64 threads | _ |
-| `/v1/check` p50 / p95 / p99 at _ req/s | _ |
-| Behaviour with Redis stopped (per failure mode) | _ |
+| --- |-------|
+| Naive limiter: allowed of 100 under 64 threads | 3474  |
+| Token bucket: allowed of 100 under 64 threads | _     |
+| `/v1/check` p50 / p95 / p99 at _ req/s | _     |
+| Behaviour with Redis stopped (per failure mode) | _     |

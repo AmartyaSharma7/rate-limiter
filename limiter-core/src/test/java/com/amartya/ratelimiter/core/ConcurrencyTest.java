@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Learn: ExecutorService, CountDownLatch (all threads start at the same moment = maximum contention),
  * AtomicInteger (thread-safe counting in the TEST itself).
  */
-@Disabled("Enable on day 1 (naive) and day 3 (token bucket)")
+
 class ConcurrencyTest extends RedisTestSupport {
 
     private static final int THREADS = 64;
@@ -33,6 +33,15 @@ class ConcurrencyTest extends RedisTestSupport {
     }
 
     @Test
+    void fixedWindowAllowsExactlyCapacity() throws Exception {
+        Policy policy = new Policy("acme", "orders", Algorithm.FIXED_WINDOW, 100, 0, 60_000, FailureMode.FAIL_OPEN);
+        int allowed = hammer(new FixedWindowRateLimiter(redis), policy);
+        System.out.println("Fixed window allowed " + allowed + " of 100");
+        assertThat(allowed).isEqualTo(100);   // INCR is atomic: no lost updates
+    }
+
+    @Test
+    @Disabled("Enable on day 3")
     void tokenBucketAllowsExactlyCapacity() throws Exception {
         Policy policy = Policy.tokenBucket("acme", "orders", 100, 0.0001);
         int allowed = hammer(new RedisTokenBucketRateLimiter(redis), policy);
@@ -40,6 +49,7 @@ class ConcurrencyTest extends RedisTestSupport {
     }
 
     @Test
+    @Disabled("Enable on day 6")
     void slidingWindowAllowsExactlyLimit() throws Exception {
         // TODO (day 6): same as above with Policy.slidingWindow("acme", "orders", 100, 60_000)
     }

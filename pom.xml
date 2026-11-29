@@ -2,18 +2,19 @@
 <!--
   PARENT POM (multi-module build)
   ===============================
-  Why a parent POM?  All three modules share the same Spring Boot version, Java version
+  Why a parent POM? All three modules share the same Spring Boot version, Java version
   and dependency versions. Declaring them once here keeps the modules consistent.
 
   Learn: "Maven multi-module project", "dependencyManagement vs dependencies",
          "BOM (bill of materials) import".
 
-  Build everything:   mvn -B verify
-  Build one module:   mvn -pl limiter-core -am verify
+  Build everything: mvn -B verify
+  Build one module: mvn -pl limiter-core -am verify
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
@@ -44,10 +45,15 @@
         <grpc.version>1.63.0</grpc.version>
         <protobuf.version>3.25.3</protobuf.version>
         <grpc-spring.version>3.1.0.RELEASE</grpc-spring.version>
+        <!-- Overrides Spring Boot's managed 1.21.3: Docker Engine 29+ rejects Docker API < 1.44,
+             and only Testcontainers 1.21.4+ speaks a new enough API. -->
+        <testcontainers.version>1.21.4</testcontainers.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
+
+            <!-- Spring Cloud dependency versions -->
             <dependency>
                 <groupId>org.springframework.cloud</groupId>
                 <artifactId>spring-cloud-dependencies</artifactId>
@@ -55,11 +61,15 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+
+            <!-- Internal shared module -->
             <dependency>
                 <groupId>com.amartya</groupId>
                 <artifactId>limiter-core</artifactId>
                 <version>${project.version}</version>
             </dependency>
+
         </dependencies>
     </dependencyManagement>
+
 </project>

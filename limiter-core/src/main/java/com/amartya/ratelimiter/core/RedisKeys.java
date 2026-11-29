@@ -30,7 +30,6 @@ public final class RedisKeys {
     }
 
     public static String fixedWindow(Policy policy, long windowStartMillis) {
-        // TODO: same pattern, suffix ":fw:" + windowStartMillis
-        throw new UnsupportedOperationException("TODO: RedisKeys.fixedWindow");
+        return "rl:{"+policy.tenantId()+"}:"+policy.resource()+":fw:"+windowStartMillis;
     }
 }

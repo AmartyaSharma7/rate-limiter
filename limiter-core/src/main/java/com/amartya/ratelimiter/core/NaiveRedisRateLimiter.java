@@ -2,6 +2,8 @@ package com.amartya.ratelimiter.core;
 
 import org.springframework.data.redis.core.StringRedisTemplate;
 
+import java.time.Duration;
+
 /**
  * DAY 1 EXERCISE: a deliberately BROKEN limiter. Build it, then prove it is broken.
  *
@@ -35,8 +37,22 @@ public class NaiveRedisRateLimiter implements RateLimiter {
 
     @Override
     public Decision tryAcquire(Policy policy, int cost) {
-        // TODO: implement steps 1-6 above. Use System.currentTimeMillis() / policy.windowMs() * policy.windowMs()
-        //       to compute the start of the current window.
-        throw new UnsupportedOperationException("TODO: NaiveRedisRateLimiter.tryAcquire");
+        long now = System.currentTimeMillis();
+        long window_Ms = policy.windowMs();
+        long currentWindowStartTime = (now/window_Ms) * window_Ms;
+        String key = RedisKeys.fixedWindow(policy,currentWindowStartTime);
+        String current = redis.opsForValue().get(key);   //read the current value
+        long count  = current == null ? 0 : Long.parseLong(current);
+        if(count+cost > policy.capacity()){
+            long retryAfter = currentWindowStartTime+window_Ms-now;
+            return Decision.deny(retryAfter);
+        }
+        long newCount = count+cost;
+        redis.opsForValue().set(
+                key,
+                String.valueOf(newCount),
+                Duration.ofMillis(window_Ms)
+        );
+        return Decision.allow(policy.capacity()-newCount);
     }
 }

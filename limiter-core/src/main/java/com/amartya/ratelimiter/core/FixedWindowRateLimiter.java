@@ -2,6 +2,9 @@ package com.amartya.ratelimiter.core;
 
 import org.springframework.data.redis.core.StringRedisTemplate;
 
+import java.time.Duration;
+import java.time.Instant;
+
 /**
  * DAY 1 EXERCISE: fixed window using INCR + EXPIRE.
  *
@@ -35,7 +38,19 @@ public class FixedWindowRateLimiter implements RateLimiter {
 
     @Override
     public Decision tryAcquire(Policy policy, int cost) {
-        // TODO: implement steps 1-6 above
-        throw new UnsupportedOperationException("TODO: FixedWindowRateLimiter.tryAcquire");
+        long now = System.currentTimeMillis(); //getting current time
+        long windowMs = policy.windowMs(); // 1 min in milisec
+        long windowStart = (now / windowMs) * windowMs;
+        String key = RedisKeys.fixedWindow(policy, windowStart);
+        Long count = redis.opsForValue().increment(key,cost);
+        if(count == cost){
+            redis.expire(key, Duration.ofMillis(policy.windowMs()));
+        }
+        if(count > policy.capacity()){
+            long retryAfter = windowStart + windowMs - now;
+            return Decision.deny(retryAfter);
+        }
+        long remaining = policy.capacity() - count;
+        return Decision.allow(remaining);
     }
 }
